@@ -75,6 +75,11 @@ concept rgb_family =
 template<pixel_type Pixel>
 using pixel_channel_t = typename pixel_traits<Pixel>::channel_type;
 
+template<pixel_type Pixel>
+inline constexpr size_t pixel_channel_count_v =
+	1 + (pixel_traits<Pixel>::rgb ? 2 : 0) +
+	(pixel_traits<Pixel>::alpha ? 1 : 0);
+
 // Rec. 601
 template<rgb_family Pixel>
 inline constexpr pixel_channel_t<Pixel> rgb_to_grey (const Pixel& pixel) {
@@ -284,6 +289,24 @@ public:
 	vector<Pixel>::iterator end() { return data.end(); }
 	vector<Pixel>::const_iterator begin() const { return data.begin(); }
 	vector<Pixel>::const_iterator end() const { return data.end(); }
+
+	vector<pixel_channel_t<Pixel>> flat_data() const {
+		vector<pixel_channel_t<Pixel>> channels;
+		channels.reserve(data.size() * pixel_channel_count_v<Pixel>);
+		for (const Pixel& pixel : data) {
+			if constexpr (pixel_traits<Pixel>::rgb) {
+				channels.push_back(pixel.R);
+				channels.push_back(pixel.G);
+				channels.push_back(pixel.B);
+			} else {
+				channels.push_back(pixel.Y);
+			}
+			if constexpr (pixel_traits<Pixel>::alpha) {
+				channels.push_back(pixel.A);
+			}
+		}
+		return channels;
+	}
 
 protected:
 	template<pixel_type OtherPixel>
