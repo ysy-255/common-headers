@@ -810,7 +810,7 @@ protected:
 			if (RGB<U>(R, G, B) == trns_pixel) {
 				return Pixel(RGBA<U>(R, G, B, 0));
 			} else {
-				return Pixel(R, G, B);
+				return Pixel(RGB<U>(R, G, B));
 			}
 		} else {
 			U Y = readBE<U>(itr);
